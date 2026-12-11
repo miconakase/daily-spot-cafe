@@ -275,8 +275,8 @@ class UserController
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return array('success' => false, 'message' => 'Please enter a valid email address.');
         }
-        if ($phone !== '' && !preg_match('/^[0-9+\-\s()]{7,20}$/', $phone)) {
-            return array('success' => false, 'message' => 'Please enter a valid phone number.');
+        if ($phone !== '' && !UserDetails::isValidPhone($phone)) {
+            return array('success' => false, 'message' => 'Please enter a valid ' . UserDetails::PHONE_HINT . '.');
         }
         if (strlen($password) < 8) {
             return array('success' => false, 'message' => 'Password must be at least 8 characters.');
@@ -341,8 +341,8 @@ class UserController
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
             return 'Please enter a valid email address.';
         }
-        if ($phone !== '' && !preg_match('/^[0-9+\-\s()]{7,20}$/', $phone)) {
-            return 'Please enter a valid phone number.';
+        if ($phone !== '' && !UserDetails::isValidPhone($phone)) {
+            return 'Please enter a valid ' . UserDetails::PHONE_HINT . '.';
         }
         if ($roleId !== 1 && $roleId !== 2) {
             return 'Invalid role.';

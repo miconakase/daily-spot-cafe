@@ -3,6 +3,11 @@ require_once __DIR__ . '/../config/database.php';
 
 class UserDetails
 {
+    // Philippine mobile number: 0917 123 4567, 09171234567, +63 917 123 4567.
+    // PHONE_PATTERN is for HTML pattern="" attributes; isValidPhone() is the server check.
+    const PHONE_PATTERN = '(\+?63[\s\-]?|0)9\d{2}[\s\-]?\d{3}[\s\-]?\d{4}';
+    const PHONE_HINT    = 'Philippine mobile number, e.g. 0917 123 4567 or +63 917 123 4567';
+
     private $conn;
     private $table_name = "user_details";
 
@@ -18,6 +23,13 @@ class UserDetails
     public function __construct()
     {
         $this->conn = Database::getConnection();
+    }
+
+    /** True for a Philippine mobile number; spaces, dashes and parentheses are ignored. */
+    public static function isValidPhone($phone)
+    {
+        $digits = preg_replace('/[\s\-()]/', '', (string) $phone);
+        return (bool) preg_match('/^(?:0|\+?63)9\d{9}$/', $digits);
     }
 
     public function create()

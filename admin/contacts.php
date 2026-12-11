@@ -215,8 +215,8 @@ $users = $userController->index();
                         <div class="mb-3">
                             <label class="form-label small fw-bold">Phone</label>
                             <input type="tel" class="form-control bg-light border-0" name="phone_number"
-                                   maxlength="20" pattern="[0-9+\-\s\(\)]{7,20}" placeholder="0917 123 4567"
-                                   title="Numbers only (spaces, +, - and parentheses allowed), 7-20 characters">
+                                   maxlength="20" pattern="<?= UserDetails::PHONE_PATTERN ?>" placeholder="0917 123 4567"
+                                   title="<?= UserDetails::PHONE_HINT ?>">
                         </div>
 
                         <div class="mb-3">
@@ -273,8 +273,8 @@ $users = $userController->index();
                         <div class="mb-3">
                             <label class="form-label small fw-bold">Phone</label>
                             <input type="tel" class="form-control bg-light border-0" name="phone_number" id="editPhone"
-                                   maxlength="20" pattern="[0-9+\-\s\(\)]{7,20}" placeholder="0917 123 4567"
-                                   title="Numbers only (spaces, +, - and parentheses allowed), 7-20 characters">
+                                   maxlength="20" pattern="<?= UserDetails::PHONE_PATTERN ?>" placeholder="0917 123 4567"
+                                   title="<?= UserDetails::PHONE_HINT ?>">
                         </div>
 
                         <div class="mb-3">

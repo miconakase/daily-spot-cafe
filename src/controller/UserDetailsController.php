@@ -154,8 +154,8 @@ class UserDetailsController
         if (!filter_var($fields['email'], FILTER_VALIDATE_EMAIL)) {
             return array('success' => false, 'message' => 'Please enter a valid email address.');
         }
-        if ($fields['phone_number'] !== '' && !preg_match('/^[0-9+\-\s()]{7,20}$/', $fields['phone_number'])) {
-            return array('success' => false, 'message' => 'Please enter a valid phone number.');
+        if ($fields['phone_number'] !== '' && !UserDetails::isValidPhone($fields['phone_number'])) {
+            return array('success' => false, 'message' => 'Please enter a valid ' . UserDetails::PHONE_HINT . '.');
         }
 
         $owner = $this->userDetails->findUserIdByEmail($fields['email']);

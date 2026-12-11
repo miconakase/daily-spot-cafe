@@ -100,7 +100,8 @@ $pageTitle = 'My Profile';
                                 </div>
                                 <div class="col-md-6">
                                     <label for="phone_number" class="form-label-brand mb-1">Phone</label>
-                                    <input type="tel" id="phone_number" name="phone_number" class="form-control form-control-brand" maxlength="20" placeholder="0917 123 4567" value="<?= $field('phone_number') ?>">
+                                    <input type="tel" id="phone_number" name="phone_number" class="form-control form-control-brand" maxlength="20" placeholder="0917 123 4567" value="<?= $field('phone_number') ?>"
+                                           pattern="<?= UserDetails::PHONE_PATTERN ?>" title="<?= UserDetails::PHONE_HINT ?>">
                                 </div>
                             </div>
                             <button type="submit" class="btn btn-brand mt-4">Save Changes</button>

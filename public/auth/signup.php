@@ -87,7 +87,8 @@ $v = fn($name) => htmlspecialchars($values[$name]);
                                 </div>
                                 <div class="col-md-6">
                                     <label for="phone_number" class="form-label-brand mb-1">Phone <span class="fw-normal text-muted">(optional)</span></label>
-                                    <input type="tel" id="phone_number" name="phone_number" class="form-control form-control-brand" maxlength="20" placeholder="0917 123 4567" value="<?= $v('phone_number') ?>" autocomplete="tel">
+                                    <input type="tel" id="phone_number" name="phone_number" class="form-control form-control-brand" maxlength="20" placeholder="0917 123 4567" value="<?= $v('phone_number') ?>" autocomplete="tel"
+                                           pattern="<?= UserDetails::PHONE_PATTERN ?>" title="<?= UserDetails::PHONE_HINT ?>">
                                 </div>
                                 <div class="col-12">
                                     <label for="username" class="form-label-brand mb-1">Username</label>
