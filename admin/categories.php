@@ -241,11 +241,10 @@ $categories = $categoryController->index();
     <script src="../src/assets/javascript/admin/left-side-bar.js?v=5"></script>
     <script src="../src/assets/javascript/admin/top-navbar.js"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-8DBwxvghb+f8w824cDtgFXtW+eLk+ifaFVIJ9ai0SyxgbpPzJblwXERQ8GHKq2ya" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
-    <script src="https://quilljs.com"></script>
-    <script src="../src/assets/javascript/admin/shared.js"></script>
+    <script src="../src/assets/javascript/admin/shared.js?v=2"></script>
     <script src="../src/assets/javascript/admin/categories.js"></script>
+    <script>setupTableSearch('categorySearch', 'categoryTableBody');</script>
 </body>
 </html>

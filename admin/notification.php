@@ -199,7 +199,8 @@ if (empty($notifications) && $filter === 'all') {
     <script src="../src/assets/javascript/admin/left-side-bar.js?v=5"></script>
     <script src="../src/assets/javascript/admin/top-navbar.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../src/assets/javascript/admin/shared.js"></script>
+    <script src="../src/assets/javascript/admin/shared.js?v=2"></script>
+    <script>setupTableSearch('notificationSearch', 'notificationTableBody');</script>
     <script>
         document.getElementById('notificationSearch').addEventListener('keyup', function() {
             let filter = this.value.toLowerCase();

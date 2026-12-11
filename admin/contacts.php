@@ -326,7 +326,7 @@ $users = $userController->index();
     <script src="../src/assets/javascript/admin/top-navbar.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../src/assets/javascript/admin/shared.js"></script>
+    <script src="../src/assets/javascript/admin/shared.js?v=2"></script>
     <script src="../src/assets/javascript/admin/contacts.js?v=3"></script>
 </body>
 </html>

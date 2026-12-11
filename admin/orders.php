@@ -53,7 +53,7 @@ $products = $productController->getPublishedProducts();
                             <i class="bi bi-search text-muted"></i>
                         </span>
                         <input type="text" 
-                            id="inventorySearch" 
+                            id="orderSearch" 
                             class="form-control border-start-0 ps-0" 
                             placeholder="Search...">
                     </div>
@@ -401,8 +401,9 @@ $products = $productController->getPublishedProducts();
     <script src="../src/assets/javascript/admin/left-side-bar.js?v=5"></script>
     <script src="../src/assets/javascript/admin/top-navbar.js"></script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-8DBwxvghb+f8w824cDtgFXtW+eLk+ifaFVIJ9ai0SyxgbpPzJblwXERQ8GHKq2ya" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../src/assets/javascript/admin/shared.js"></script>
-    <script src="../src/assets/javascript/admin/orders.js"></script></body>
+    <script src="../src/assets/javascript/admin/shared.js?v=2"></script>
+    <script src="../src/assets/javascript/admin/orders.js"></script>
+    <script>setupTableSearch('orderSearch', 'orderTableBody');</script>
+</body>
 </html>

@@ -161,7 +161,7 @@ $openId = isset($_GET['open']) ? (int) $_GET['open'] : 0;
     <script src="../src/assets/javascript/admin/left-side-bar.js?v=5"></script>
     <script src="../src/assets/javascript/admin/top-navbar.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="../src/assets/javascript/admin/shared.js"></script>
+    <script src="../src/assets/javascript/admin/shared.js?v=2"></script>
     <script>const OPEN_MESSAGE_ID = <?= $openId ?>;</script>
     <script src="../src/assets/javascript/admin/messages.js"></script>
 </body>

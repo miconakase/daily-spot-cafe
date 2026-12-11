@@ -18,7 +18,6 @@ $products = $productController->index();
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
-    <link href="https://quilljs.com" rel="stylesheet">
     <link href="../src/assets/css/admin/admin-dashboard.css" rel="stylesheet">
     <link href="../src/assets/css/admin/left-side-bar.css" rel="stylesheet">
     <link href="../src/assets/css/admin/top-navbar.css" rel="stylesheet">
@@ -75,7 +74,7 @@ $products = $productController->index();
                                 <th class="text-end">Actions</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="inventoryTableBody">
                             <?php if (empty($products)): ?>
                                 <tr>
                                     <td colspan="7" class="text-center py-4 text-muted">No products found</td>
@@ -89,7 +88,7 @@ $products = $productController->index();
                                     <td><?= $product['product_id'] ?></td>
                                     <td><span class="fw-semibold"><?= htmlspecialchars($product['product_name']) ?></span></td>
                                     <td><?= htmlspecialchars($product['category_name']) ?></td>
-                                    <td>$<?= number_format((float)$product['price'], 2) ?></td>
+                                    <td>₱<?= number_format((float)$product['price'], 2) ?></td>
                                     <td><span class="badge <?= $statusClass ?>"><?= $statusText ?></span></td>
                                     <td><?= date('Y-m-d', strtotime($product['created_at'])) ?></td>
                                     <td class="text-end">
@@ -379,12 +378,11 @@ $products = $productController->index();
     <script src="../src/assets/javascript/admin/left-side-bar.js?v=5"></script>
     <script src="../src/assets/javascript/admin/top-navbar.js"></script>
     <script src="../src/assets/javascript/admin/rich-text-editor.js"></script>
-    <script src="../src/assets/javascript/admin/shared.js"></script>
+    <script src="../src/assets/javascript/admin/shared.js?v=2"></script>
     <script src="../src/assets/javascript/admin/inventory.js?v=5"></script>
+    <script>setupTableSearch('inventorySearch', 'inventoryTableBody');</script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js" integrity="sha384-8DBwxvghb+f8w824cDtgFXtW+eLk+ifaFVIJ9ai0SyxgbpPzJblwXERQ8GHKq2ya" crossorigin="anonymous"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
-    <script src="https://quilljs.com"></script>
 </body>
 </html>
