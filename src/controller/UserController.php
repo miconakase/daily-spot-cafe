@@ -157,16 +157,17 @@ class UserController
     public function login($username, $password)
     {
         $attempts = new LoginAttempt();
-        $key = strtolower(trim($username));
+        // Attempts are tracked per account; null when no such username exists
+        $userId = $this->user->findIdByUsername(trim($username));
 
-        $wait = $attempts->secondsLocked($key);
+        $wait = $userId ? $attempts->secondsLocked($userId) : 0;
         if ($wait > 0) {
             return array('success' => false, 'locked' => true, 'wait_seconds' => $wait,
                 'message' => "Too many failed attempts. Please wait $wait seconds before trying again.");
         }
 
         if ($this->user->authenticate($username, $password)) {
-            $attempts->clear($key);
+            $attempts->clear($this->user->user_id);
             // Get user details
             $userDetails = $this->getUserDetails($this->user->user_id);
 
@@ -183,13 +184,17 @@ class UserController
             );
         }
 
-        $lockedFor = $attempts->recordFailure($key);
+        if (!$userId) {
+            return array('success' => false, 'message' => 'Invalid username or password.');
+        }
+
+        $lockedFor = $attempts->recordFailure($userId);
         if ($lockedFor > 0) {
             return array('success' => false, 'locked' => true, 'wait_seconds' => $lockedFor,
                 'message' => "Too many failed attempts. Please wait $lockedFor seconds before trying again.");
         }
 
-        $left = $attempts->attemptsLeft($key);
+        $left = $attempts->attemptsLeft($userId);
         return array('success' => false,
             'message' => 'Invalid username or password. ' . $left . ' attempt' . ($left === 1 ? '' : 's') . ' left.');
     }

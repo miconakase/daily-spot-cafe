@@ -96,6 +96,7 @@ class OrderController
             $variantType = !empty($item['variant_type']) ? (string)$item['variant_type'] : null;
             $sizeLabel   = !empty($item['size_label'])   ? (string)$item['size_label']   : null;
             $unitPrice   = (float)$this->product->price;
+            $variantId   = null;
 
             if ($variantType !== null || $sizeLabel !== null) {
                 $variant = $this->variant->findOne((int)$item['product_id'], $variantType, $sizeLabel);
@@ -103,6 +104,7 @@ class OrderController
                     return array('success' => false, 'message' => 'Option not available for ' . $this->product->product_name);
                 }
                 $unitPrice = (float)$variant['price'];
+                $variantId = (int)$variant['variant_id'];
             } elseif ($this->variant->readByProduct((int)$item['product_id'])->num_rows > 0) {
                 // A drink with Hot/Iced or size options needs one chosen
                 return array('success' => false, 'message' => 'Choose the options (Hot/Iced, size) for ' . $this->product->product_name);
@@ -113,7 +115,7 @@ class OrderController
             $orderItems[] = array(
                 'product_id'   => $item['product_id'],
                 'product_name' => $this->product->product_name,
-                'variant_type' => $variantType,
+                'variant_id'   => $variantId,
                 'size_label'   => $sizeLabel,
                 'quantity'     => $quantity,
                 'unit_price'   => $unitPrice
@@ -136,7 +138,7 @@ class OrderController
             foreach ($orderItems as $item) {
                 $this->orderItem->order_id    = $orderId;
                 $this->orderItem->product_id  = $item['product_id'];
-                $this->orderItem->variant_type = $item['variant_type'];
+                $this->orderItem->variant_type_id = $item['variant_id'];
                 $this->orderItem->size_label  = $item['size_label'];
                 $this->orderItem->quantity    = $item['quantity'];
                 $this->orderItem->unit_price  = $item['unit_price'];
@@ -440,14 +442,18 @@ class OrderController
         $items  = array();
 
         while ($row = $result->fetch_assoc()) {
-            // Get product details for current name/price reference
-            $this->product->product_id = $row['product_id'];
-            $this->product->readOne();
+            // Get product details for current name/price reference.
+            // product_id is NULL once the product has been deleted.
+            $this->product->product_id   = $row['product_id'];
+            $this->product->product_name = null;
+            if ($row['product_id'] !== null) {
+                $this->product->readOne();
+            }
 
             $items[] = array(
                 'order_item_id' => $row['order_item_id'],
                 'product_id'    => $row['product_id'],
-                'product_name'  => $this->product->product_name,
+                'product_name'  => $this->product->product_name ?? 'Deleted product',
                 'variant_type'  => $row['variant_type'],
                 'size_label'    => $row['size_label'],
                 'quantity'      => $row['quantity'],

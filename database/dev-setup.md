@@ -19,6 +19,8 @@ Already have a database from an older `schema.sql`? Apply the migrations in orde
 ```bash
 mysql -u root -padmin123 < database/migrations/001_customer_flow.sql
 mysql -u root -padmin123 < database/migrations/002_roles_and_qrph.sql
+mysql -u root -padmin123 < database/migrations/003_erd_corrections.sql
+mysql -u root -padmin123 < database/migrations/004_order_items_variant.sql
 ```
 
 If the database was filled by older code (names showing `&amp;`), repair it once:
