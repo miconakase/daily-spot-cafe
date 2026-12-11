@@ -3,7 +3,8 @@ require_once __DIR__ . '/../config/database.php';
 
 /**
  * Read-only sales queries for the admin dashboard.
- * "Gross sales" counts every order that wasn't cancelled.
+ * "Sales" counts only paid orders; unpaid ones are reported as pending payment.
+ * Order counts include every order that wasn't cancelled.
  * Dates use MySQL's clock so they match how created_at was stored.
  */
 class DashboardStats
@@ -20,23 +21,27 @@ class DashboardStats
         return $this->conn->query("SELECT CURDATE() AS d")->fetch_assoc()['d'];
     }
 
-    /** Gross sales and order count for created_at in [$from, $to) (dates, Y-m-d). */
+    /** Paid sales, pending payment and order count for created_at in [$from, $to) (dates, Y-m-d). */
     public function salesBetween($from, $to)
     {
-        $query = "SELECT COALESCE(SUM(total_amount), 0) AS sales, COUNT(*) AS orders
+        $query = "SELECT COALESCE(SUM(CASE WHEN payment_status = 'Paid' THEN total_amount END), 0) AS sales,
+                         COALESCE(SUM(CASE WHEN payment_status = 'Pending' THEN total_amount END), 0) AS pending,
+                         COUNT(*) AS orders
                   FROM orders
                   WHERE order_status <> 'Cancelled' AND created_at >= ? AND created_at < ?";
         $stmt = $this->conn->prepare($query);
         $stmt->bind_param("ss", $from, $to);
         $stmt->execute();
         $row = $stmt->get_result()->fetch_assoc();
-        return array('sales' => (float) $row['sales'], 'orders' => (int) $row['orders']);
+        return array('sales' => (float) $row['sales'], 'pending' => (float) $row['pending'], 'orders' => (int) $row['orders']);
     }
 
-    /** [Y-m-d => gross sales] for days that had sales in [$from, $to). */
+    /** [Y-m-d => paid sales and order count] for days that had orders in [$from, $to). */
     public function dailySales($from, $to)
     {
-        $query = "SELECT DATE(created_at) AS day, SUM(total_amount) AS sales, COUNT(*) AS orders
+        $query = "SELECT DATE(created_at) AS day,
+                         COALESCE(SUM(CASE WHEN payment_status = 'Paid' THEN total_amount END), 0) AS sales,
+                         COUNT(*) AS orders
                   FROM orders
                   WHERE order_status <> 'Cancelled' AND created_at >= ? AND created_at < ?
                   GROUP BY DATE(created_at)";
@@ -76,7 +81,7 @@ class DashboardStats
         );
     }
 
-    /** Best sellers by quantity in [$from, $to). */
+    /** Best sellers by quantity among paid orders in [$from, $to). */
     public function topProducts($from, $to, $limit = 5)
     {
         $limit = (int) $limit;
@@ -85,7 +90,8 @@ class DashboardStats
                   FROM order_items oi
                   JOIN orders o ON o.order_id = oi.order_id
                   LEFT JOIN products p ON p.product_id = oi.product_id
-                  WHERE o.order_status <> 'Cancelled' AND o.created_at >= ? AND o.created_at < ?
+                  WHERE o.order_status <> 'Cancelled' AND o.payment_status = 'Paid'
+                    AND o.created_at >= ? AND o.created_at < ?
                   GROUP BY oi.product_id, p.product_name
                   ORDER BY quantity DESC, revenue DESC
                   LIMIT $limit";

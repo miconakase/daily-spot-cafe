@@ -90,7 +90,7 @@ $totals = $dashboard['totals'];
                         <span class="dashboard-tooltip ms-2">
                             <i class="bi bi-question-circle-fill text-secondary" aria-hidden="true"></i>
                             <span class="dashboard-tooltip-text" role="tooltip">
-                                A quick snapshot of the cafe: sales, orders that need attention, best sellers and the latest orders. Cancelled orders are not counted in sales.
+                                A quick snapshot of the cafe: sales, orders that need attention, best sellers and the latest orders. Only paid orders count as sales; unpaid orders show as pending payment. Cancelled orders are not counted.
                             </span>
                         </span>
                     </h1>
@@ -114,7 +114,12 @@ $totals = $dashboard['totals'];
                             <a href="orders.php" class="btn btn-outline-dark btn-sm">View</a>
                         </div>
                         <div class="metric-sub"><?= deltaLine($dashboard['sales_delta'], $dashboard['range']) ?></div>
-                        <p class="text-muted mb-0 small mt-1"><?= $rangeLabel ?></p>
+                        <?php if ($dashboard['pending'] > 0): ?>
+                            <div class="metric-sub text-warning-emphasis mt-1">
+                                <i class="bi bi-hourglass-split"></i> <?= peso($dashboard['pending']) ?> pending payment
+                            </div>
+                        <?php endif; ?>
+                        <p class="text-muted mb-0 small mt-1"><?= $rangeLabel ?> &middot; paid orders only</p>
                     </div>
                 </div>
                 <div class="col-md-4">
@@ -155,16 +160,16 @@ $totals = $dashboard['totals'];
                 <div class="col-lg-7">
                     <div class="dashboard-card p-3 h-100">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <div class="card-header-sm">Daily Gross Sales</div>
-                            <span class="small text-muted"><?= count($dashboard['daily']) ?> days</span>
+                            <div class="card-header-sm">Daily Sales</div>
+                            <span class="small text-muted"><?= count($dashboard['daily']) ?> days &middot; paid orders</span>
                         </div>
-                        <div class="chart-wrap mt-3" id="dailyChart" role="img" aria-label="Bar chart of daily gross sales; the same values are in the table below">
+                        <div class="chart-wrap mt-3" id="dailyChart" role="img" aria-label="Bar chart of daily paid sales; the same values are in the table below">
                             <div class="chart-tooltip" id="chartTooltip" role="status"></div>
                         </div>
                         <details class="mt-3 small">
                             <summary class="text-muted">View as table</summary>
                             <table class="table table-sm mt-2 mb-0">
-                                <thead><tr><th>Date</th><th class="text-end">Orders</th><th class="text-end">Gross sales</th></tr></thead>
+                                <thead><tr><th>Date</th><th class="text-end">Orders</th><th class="text-end">Paid sales</th></tr></thead>
                                 <tbody>
                                     <?php foreach (array_reverse($dashboard['daily']) as $day): ?>
                                         <tr><td><?= htmlspecialchars($day['label']) ?></td><td class="text-end"><?= $day['orders'] ?></td><td class="text-end"><?= peso($day['sales']) ?></td></tr>
@@ -177,7 +182,7 @@ $totals = $dashboard['totals'];
                 <div class="col-lg-5">
                     <div class="dashboard-card p-3">
                         <div class="card-header-sm mb-2">Total Sales</div>
-                        <div class="metric-value"><?= peso($totals['gross']) ?></div>
+                        <div class="metric-value"><?= peso($totals['paid']) ?></div>
                         <div class="small text-muted mb-3">All time &middot; <?= number_format($totals['orders']) ?> orders</div>
                         <?php if ($totals['gross'] > 0): ?>
                             <div class="paid-split mb-2" role="img" aria-label="<?= round($totals['paid'] / $totals['gross'] * 100) ?>% of sales collected">

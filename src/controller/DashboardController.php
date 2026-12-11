@@ -52,6 +52,7 @@ class DashboardController
             'range'        => $rangeKey,
             'range_label'  => $label,
             'sales'        => $current['sales'],
+            'pending'      => $current['pending'],
             'orders'       => $current['orders'],
             'sales_delta'  => $this->percentChange($current['sales'], $previous['sales']),
             'orders_delta' => $this->percentChange($current['orders'], $previous['orders']),

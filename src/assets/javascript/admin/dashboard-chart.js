@@ -1,4 +1,4 @@
-// Daily gross sales column chart (single series, so no legend: the card title names it).
+// Daily paid sales column chart (single series, so no legend: the card title names it).
 // Expects DAILY_SALES = [{date, label, sales, orders}, ...] oldest first.
 (function() {
     const container = document.getElementById('dailyChart');
