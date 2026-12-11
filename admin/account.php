@@ -1,4 +1,62 @@
 <?php require_once 'auth/auth_check.php'; ?>
+<?php
+// auth_check.php already blocks cross-site POSTs, so no CSRF token is needed here
+require_once '../src/controller/UserDetailsController.php';
+require_once '../src/controller/UserController.php';
+
+$userId = (int) $_SESSION['user_id'];
+$detailsCtrl = new UserDetailsController();
+$profileResult = null;
+$passwordResult = null;
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+
+    if ($action === 'profile') {
+        // This form has no middle name or suffix, so keep the stored ones
+        $current = $detailsCtrl->show($userId) ?: [];
+        $data = [
+            'first_name'   => $_POST['first_name'] ?? '',
+            'last_name'    => $_POST['last_name'] ?? '',
+            'email'        => $_POST['email'] ?? '',
+            'phone_number' => $_POST['phone_number'] ?? '',
+            'middle_name'  => $current['middle_name'] ?? '',
+            'suffix'       => $current['suffix'] ?? '',
+        ];
+        $profileResult = $detailsCtrl->updateProfile($userId, $data);
+        if ($profileResult['success']) {
+            // Keep the top bar and this page in sync with what was saved
+            foreach (['first_name', 'last_name', 'email', 'phone_number'] as $f) {
+                $_SESSION[$f] = trim($data[$f]);
+            }
+            $_SESSION['full_name'] = trim($_SESSION['first_name'] . ' ' . $_SESSION['last_name']);
+        }
+    } elseif ($action === 'password') {
+        if (strlen($_POST['new_password'] ?? '') < 8) {
+            $passwordResult = ['success' => false, 'message' => 'New password must be at least 8 characters.'];
+        } elseif (($_POST['new_password'] ?? '') !== ($_POST['confirm_password'] ?? '')) {
+            $passwordResult = ['success' => false, 'message' => 'New passwords do not match.'];
+        } else {
+            $passwordResult = (new UserController())->changePassword($userId, $_POST['current_password'] ?? '', $_POST['new_password']);
+        }
+    }
+}
+
+// After a failed save, show what was typed instead of the saved values
+$field = function ($name) use ($profileResult) {
+    $value = ($profileResult && !$profileResult['success']) ? ($_POST[$name] ?? '') : ($_SESSION[$name] ?? '');
+    return htmlspecialchars($value);
+};
+
+function accountAlert($result)
+{
+    if (!$result) {
+        return '';
+    }
+    $class = $result['success'] ? 'alert-success' : 'alert-danger';
+    return '<div class="alert ' . $class . ' py-2 small" role="alert">' . htmlspecialchars($result['message']) . '</div>';
+}
+?>
 <!doctype html>
 <html lang="en">
 <head>
@@ -24,7 +82,8 @@
                     <div class="col-lg-8">
                         <div class="account-profile-card">
                             <div class="account-header-bg"></div>
-                            <div class="account-profile-info">
+                            <form method="post" class="account-profile-info">
+                                <input type="hidden" name="action" value="profile">
                                 <div class="account-avatar-wrapper">
                                     <div class="account-avatar-lg"><?php 
                                         $names = explode(' ', trim($_SESSION['full_name'] ?? ''));
@@ -34,7 +93,7 @@
                                         }
                                         echo htmlspecialchars($initials);
                                     ?></div>
-                                    <button class="account-avatar-edit">
+                                    <button type="button" class="account-avatar-edit">
                                         <i class="bi bi-camera-fill"></i>
                                     </button>
                                 </div>
@@ -43,91 +102,75 @@
                                         <h2 class="account-name"><?php echo htmlspecialchars($_SESSION['full_name']); ?></h2>
                                         <span class="account-role-badge">Administrator</span>
                                     </div>
-                                    <button class="btn btn-primary btn-update">
+                                    <button type="submit" class="btn btn-primary btn-update">
                                         <i class="bi bi-check2-circle me-2"></i>Save Changes
                                     </button>
                                 </div>
 
-                                <div class="mt-5">
+                                <div class="mt-4"><?= accountAlert($profileResult) ?></div>
+
+                                <div class="mt-4">
                                     <h3 class="account-section-title">
                                         <i class="bi bi-person-lines-fill"></i>
                                         Personal Information
                                     </h3>
                                     <div class="account-info-grid">
                                         <div class="form-group">
-                                            <label class="form-label-custom">First Name</label>
-                                            <input type="text" class="form-control form-control-custom" value="<?php echo htmlspecialchars($_SESSION['first_name'] ?? ''); ?>">
+                                            <label class="form-label-custom" for="first_name">First Name</label>
+                                            <input type="text" id="first_name" name="first_name" class="form-control form-control-custom" maxlength="100" required value="<?= $field('first_name') ?>">
                                         </div>
                                         <div class="form-group">
-                                            <label class="form-label-custom">Last Name</label>
-                                            <input type="text" class="form-control form-control-custom" value="<?php echo htmlspecialchars($_SESSION['last_name'] ?? ''); ?>">
+                                            <label class="form-label-custom" for="last_name">Last Name</label>
+                                            <input type="text" id="last_name" name="last_name" class="form-control form-control-custom" maxlength="100" required value="<?= $field('last_name') ?>">
                                         </div>
                                         <div class="form-group">
-                                            <label class="form-label-custom">Email Address</label>
-                                            <input type="email" class="form-control form-control-custom" value="<?php echo htmlspecialchars($_SESSION['email'] ?? ''); ?>">
+                                            <label class="form-label-custom" for="email">Email Address</label>
+                                            <input type="email" id="email" name="email" class="form-control form-control-custom" maxlength="255" required value="<?= $field('email') ?>">
                                         </div>
                                         <div class="form-group">
-                                            <label class="form-label-custom">Phone Number</label>
-                                            <input type="tel" class="form-control form-control-custom" value="<?php echo htmlspecialchars($_SESSION['phone_number'] ?? ''); ?>">
+                                            <label class="form-label-custom" for="phone_number">Phone Number</label>
+                                            <input type="tel" id="phone_number" name="phone_number" class="form-control form-control-custom" maxlength="20"
+                                                   placeholder="0917 123 4567" pattern="<?= UserDetails::PHONE_PATTERN ?>" title="<?= UserDetails::PHONE_HINT ?>"
+                                                   value="<?= $field('phone_number') ?>">
                                         </div>
                                     </div>
                                 </div>
-                            </div>
+                            </form>
                         </div>
                     </div>
 
                     <div class="col-lg-4">
-                        <div class="security-card">
+                        <form method="post" class="security-card">
+                            <input type="hidden" name="action" value="password">
                             <h3 class="account-section-title">
                                 <i class="bi bi-shield-lock-fill"></i>
                                 Account Security
                             </h3>
                             <p class="text-muted small mb-4">Update your password to keep your account secure.</p>
-                            
+                            <?= accountAlert($passwordResult) ?>
+
                             <div class="form-group mb-3">
-                                <label class="form-label-custom">Current Password</label>
-                                <input type="password" class="form-control form-control-custom" placeholder="••••••••">
+                                <label class="form-label-custom" for="current_password">Current Password</label>
+                                <input type="password" id="current_password" name="current_password" class="form-control form-control-custom" placeholder="••••••••" autocomplete="current-password" required>
                             </div>
-                            
+
                             <div class="form-group mb-3">
-                                <label class="form-label-custom">New Password</label>
-                                <input type="password" class="form-control form-control-custom" placeholder="Min. 8 characters">
+                                <label class="form-label-custom" for="new_password">New Password</label>
+                                <input type="password" id="new_password" name="new_password" class="form-control form-control-custom" placeholder="Min. 8 characters" minlength="8" autocomplete="new-password" required>
                                 <div class="password-requirement">
                                     <i class="bi bi-circle-fill"></i> At least 8 characters long
                                 </div>
                             </div>
-                            
+
                             <div class="form-group mb-4">
-                                <label class="form-label-custom">Confirm New Password</label>
-                                <input type="password" class="form-control form-control-custom" placeholder="••••••••">
+                                <label class="form-label-custom" for="confirm_password">Confirm New Password</label>
+                                <input type="password" id="confirm_password" name="confirm_password" class="form-control form-control-custom" placeholder="••••••••" minlength="8" autocomplete="new-password" required>
                             </div>
-                            
-                            <button class="btn btn-outline-dark w-100 btn-update">
+
+                            <button type="submit" class="btn btn-outline-dark w-100 btn-update">
                                 Update Password
                             </button>
-                        </div>
-
-                        <div class="dashboard-card p-4 mt-4 bg-light border-0">
-                            <h4 class="h6 fw-bold mb-3">Account Activity</h4>
-                            <div class="d-flex align-items-center gap-3 mb-3">
-                                <div class="p-2 rounded-circle bg-white text-success">
-                                    <i class="bi bi-laptop fs-5"></i>
-                                </div>
-                                <div>
-                                    <div class="small fw-bold">Last login</div>
-                                    <div class="text-muted" style="font-size: 0.75rem;">Today, 10:45 AM from Manila, PH</div>
-                                </div>
-                            </div>
-                            <div class="d-flex align-items-center gap-3">
-                                <div class="p-2 rounded-circle bg-white text-primary">
-                                    <i class="bi bi-shield-check fs-5"></i>
-                                </div>
-                                <div>
-                                    <div class="small fw-bold">2FA Status</div>
-                                    <div class="text-muted" style="font-size: 0.75rem;">Enabled via Authenticator App</div>
-                                </div>
-                            </div>
-                        </div>
+                        </form>
                     </div>
                 </div>
             </main>
