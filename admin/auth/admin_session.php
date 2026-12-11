@@ -3,10 +3,14 @@
  * Shared admin access rules, used by auth_check.php (pages) and
  * api_guard.php (JSON endpoints).
  *
- * The customer site uses the same session, so being logged in is not
- * enough: the user must have role_id 1 (Admin).
+ * The admin panel uses its own session cookie so that logging in here does
+ * not replace the customer login on the public site (and vice versa).
+ * Being logged in is still not enough: the user must have role_id 1 (Admin).
  */
+const ADMIN_SESSION_NAME = 'DSC_ADMIN_SESSID';
+
 if (session_status() === PHP_SESSION_NONE) {
+    session_name(ADMIN_SESSION_NAME);
     session_start();
 }
 
