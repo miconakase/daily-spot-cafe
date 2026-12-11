@@ -59,6 +59,33 @@ document.getElementById('editContactForm').addEventListener('submit', function(e
     });
 });
 
+document.getElementById('addContactForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const formData = new FormData(this);
+    formData.append('action', 'create');
+
+    fetch('api/UsersService.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            bootstrap.Modal.getInstance(document.getElementById('addContactModal')).hide();
+            this.reset();
+            showToast(data.message, 'success');
+            setTimeout(() => location.reload(), 3000);
+        } else {
+            showToast(data.message, 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        showToast('Something went wrong!', 'error');
+    });
+});
+
 function deleteContact(id) {
     document.getElementById('deleteContactId').value = id;
     new bootstrap.Modal(document.getElementById('deleteContactModal')).show();

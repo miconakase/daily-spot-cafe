@@ -14,6 +14,19 @@ switch ($action) {
         echo json_encode(['success' => true, 'data' => $users]);
         break;
 
+    case 'create':
+        $data = [
+            'username'     => $_POST['username']     ?? '',
+            'password'     => $_POST['password']     ?? '',
+            'first_name'   => $_POST['first_name']   ?? '',
+            'last_name'    => $_POST['last_name']    ?? '',
+            'email'        => $_POST['email']        ?? '',
+            'phone_number' => $_POST['phone_number'] ?? '',
+            'role_id'      => $_POST['role_id']      ?? 2,
+        ];
+        echo json_encode($userController->adminCreate($data));
+        break;
+
     case 'update':
         $id = (int) ($_POST['user_id'] ?? 0);
         $data = [
@@ -23,7 +36,7 @@ switch ($action) {
             'phone_number'  => $_POST['phone_number']  ?? '',
             'role_id'      => $_POST['role_id']      ?? 2,
         ];
-        echo json_encode($userController->update($id, $data));
+        echo json_encode($userController->adminUpdate($id, $data));
         break;
 
     case 'delete':

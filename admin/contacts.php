@@ -47,7 +47,7 @@ $users = $userController->index();
                             <input type="text" id="contactSearch" class="form-control border-start-0 ps-0" placeholder="Search contacts...">
                         </div>
                         
-                        <button class="btn btn-primary btn-sm px-4">
+                        <button type="button" class="btn btn-primary btn-sm px-4" data-bs-toggle="modal" data-bs-target="#addContactModal">
                             <i class="bi bi-plus-lg me-1"></i> Add Contact
                         </button>
                     </div>
@@ -114,8 +114,8 @@ $users = $userController->index();
                                                 data-user-id="<?= $user['user_id'] ?>"
                                                 data-first-name="<?= htmlspecialchars($user['details']['first_name'] ?? '') ?>"
                                                 data-last-name="<?= htmlspecialchars($user['details']['last_name'] ?? '') ?>"
-                                                data-email="<?= htmlspecialchars($email) ?>"
-                                                data-phone="<?= htmlspecialchars($phone) ?>"
+                                                data-email="<?= htmlspecialchars($user['details']['email'] ?? '') ?>"
+                                                data-phone="<?= htmlspecialchars($user['details']['phone_number'] ?? '') ?>"
                                                 data-role-id="<?= $user['role_id'] ?>">
                                                 <i class="bi bi-pencil"></i>
                                             </button>
@@ -172,6 +172,71 @@ $users = $userController->index();
         </div>
     </div>
 
+    <!-- ADD CONTACT MODAL -->
+    <div class="modal fade" id="addContactModal" tabindex="-1" aria-labelledby="addContactModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg">
+                <div class="modal-header border-0 pb-0">
+                    <h5 class="modal-title fw-bold" id="addContactModalLabel">Add Contact</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <form id="addContactForm">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold">Username</label>
+                                <input type="text" class="form-control bg-light border-0" name="username" required
+                                       maxlength="30" pattern="[A-Za-z0-9_.]{3,30}" autocomplete="off"
+                                       title="3-30 characters: letters, numbers, dots or underscores">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold">Password</label>
+                                <input type="password" class="form-control bg-light border-0" name="password" required
+                                       minlength="8" autocomplete="new-password">
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold">First Name</label>
+                                <input type="text" class="form-control bg-light border-0" name="first_name" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label small fw-bold">Last Name</label>
+                                <input type="text" class="form-control bg-light border-0" name="last_name">
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Email</label>
+                            <input type="email" class="form-control bg-light border-0" name="email">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Phone</label>
+                            <input type="tel" class="form-control bg-light border-0" name="phone_number"
+                                   maxlength="20" pattern="[0-9+\-\s\(\)]{7,20}" placeholder="0917 123 4567"
+                                   title="Numbers only (spaces, +, - and parentheses allowed), 7-20 characters">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold">Role</label>
+                            <select class="form-select bg-light border-0" name="role_id">
+                                <option value="2">User</option>
+                                <option value="1">Admin</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-0 text-end pt-3">
+                            <button type="button" class="btn btn-light px-4 me-2" data-bs-dismiss="modal">Cancel</button>
+                            <button type="submit" class="btn btn-primary px-4">Add Contact</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- EDIT CONTACT MODAL -->
     <div class="modal fade" id="editContactModal" tabindex="-1" aria-labelledby="editContactModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered">
@@ -202,12 +267,14 @@ $users = $userController->index();
 
                         <div class="mb-3">
                             <label class="form-label small fw-bold">Email</label>
-                            <input type="text" class="form-control bg-light border-0" name="email" id="editEmail">
+                            <input type="email" class="form-control bg-light border-0" name="email" id="editEmail">
                         </div>
 
                         <div class="mb-3">
                             <label class="form-label small fw-bold">Phone</label>
-                            <input type="text" class="form-control bg-light border-0" name="phone_number" id="editPhone">
+                            <input type="tel" class="form-control bg-light border-0" name="phone_number" id="editPhone"
+                                   maxlength="20" pattern="[0-9+\-\s\(\)]{7,20}" placeholder="0917 123 4567"
+                                   title="Numbers only (spaces, +, - and parentheses allowed), 7-20 characters">
                         </div>
 
                         <div class="mb-3">
@@ -253,6 +320,6 @@ $users = $userController->index();
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../src/assets/javascript/admin/shared.js"></script>
-    <script src="../src/assets/javascript/admin/contacts.js"></script>
+    <script src="../src/assets/javascript/admin/contacts.js?v=2"></script>
 </body>
 </html>

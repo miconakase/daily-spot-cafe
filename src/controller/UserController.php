@@ -194,6 +194,62 @@ class UserController
             'message' => 'Invalid username or password. ' . $left . ' attempt' . ($left === 1 ? '' : 's') . ' left.');
     }
 
+    /** Validates and creates a user added from the admin Contacts page. */
+    public function adminCreate($data)
+    {
+        $username  = trim($data['username'] ?? '');
+        $password  = $data['password'] ?? '';
+        $firstName = trim($data['first_name'] ?? '');
+        $email     = trim($data['email'] ?? '');
+        $phone     = trim($data['phone_number'] ?? '');
+        $roleId    = (int) ($data['role_id'] ?? 2);
+
+        if (!preg_match('/^[A-Za-z0-9_.]{3,30}$/', $username)) {
+            return array('success' => false, 'message' => 'Username must be 3-30 characters: letters, numbers, dots or underscores.');
+        }
+        if (strlen($password) < 8) {
+            return array('success' => false, 'message' => 'Password must be at least 8 characters.');
+        }
+        if ($firstName === '') {
+            return array('success' => false, 'message' => 'First name is required.');
+        }
+        $error = $this->validateContactFields($email, $phone, $roleId, 0);
+        if ($error) {
+            return array('success' => false, 'message' => $error);
+        }
+
+        return $this->store(array(
+            'username'     => $username,
+            'password'     => $password,
+            'role_id'      => $roleId,
+            'first_name'   => $firstName,
+            'last_name'    => trim($data['last_name'] ?? ''),
+            'email'        => $email,
+            'phone_number' => $phone,
+        ));
+    }
+
+    /** Validates and saves a user edited from the admin Contacts page. */
+    public function adminUpdate($id, $data)
+    {
+        $email = trim($data['email'] ?? '');
+        $phone = trim($data['phone_number'] ?? '');
+        $roleId = (int) ($data['role_id'] ?? 2);
+
+        $error = $this->validateContactFields($email, $phone, $roleId, (int) $id);
+        if ($error) {
+            return array('success' => false, 'message' => $error);
+        }
+
+        return $this->update($id, array(
+            'first_name'   => trim($data['first_name'] ?? ''),
+            'last_name'    => trim($data['last_name'] ?? ''),
+            'email'        => $email,
+            'phone_number' => $phone,
+            'role_id'      => $roleId,
+        ));
+    }
+
     /** Customer self-registration (role_id 2). */
     public function register($data)
     {
@@ -272,6 +328,27 @@ class UserController
         }
 
         return $users;
+    }
+
+    /** Shared checks for the admin Contacts forms. Returns an error message, or null if valid. */
+    private function validateContactFields($email, $phone, $roleId, $userId)
+    {
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return 'Please enter a valid email address.';
+        }
+        if ($phone !== '' && !preg_match('/^[0-9+\-\s()]{7,20}$/', $phone)) {
+            return 'Please enter a valid phone number.';
+        }
+        if ($roleId !== 1 && $roleId !== 2) {
+            return 'Invalid role.';
+        }
+        if ($email !== '') {
+            $owner = $this->userDetails->findUserIdByEmail($email);
+            if ($owner && $owner !== $userId) {
+                return 'That email is already used by another account.';
+            }
+        }
+        return null;
     }
 
     private function enrichUser($row)
