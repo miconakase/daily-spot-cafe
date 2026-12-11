@@ -93,9 +93,6 @@ function accountAlert($result)
                                         }
                                         echo htmlspecialchars($initials);
                                     ?></div>
-                                    <button type="button" class="account-avatar-edit">
-                                        <i class="bi bi-camera-fill"></i>
-                                    </button>
                                 </div>
                                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
                                     <div>

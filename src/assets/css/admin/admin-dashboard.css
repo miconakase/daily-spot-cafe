@@ -171,30 +171,6 @@ body {
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
 }
 
-.account-avatar-edit {
-    position: absolute;
-    bottom: 5px;
-    right: 5px;
-    width: 36px;
-    height: 36px;
-    background: #fff;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: #3D2B1F;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
-    cursor: pointer;
-    transition: all 0.2s;
-    border: none;
-}
-
-.account-avatar-edit:hover {
-    background: #D35400;
-    color: #fff;
-    transform: scale(1.1);
-}
-
 .account-name {
     font-size: 1.5rem;
     font-weight: 700;
