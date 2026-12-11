@@ -12,6 +12,22 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
+// Search box: filters rows by ID, name, username, email, phone or role
+const contactSearch = document.getElementById('contactSearch');
+contactSearch.addEventListener('input', function() {
+    const term = this.value.trim().toLowerCase();
+    const digits = term.replace(/\D/g, '');
+    let visible = 0;
+    document.querySelectorAll('.contact-row').forEach(row => {
+        // "0917-123-4567" also matches a phone saved as "0917 123 4567"
+        const show = row.dataset.search.includes(term) || (digits.length >= 4 && row.dataset.search.includes(digits));
+        row.style.display = show ? '' : 'none';
+        if (show) visible++;
+    });
+    const hasRows = document.querySelectorAll('.contact-row').length > 0;
+    document.getElementById('noContactMatchRow').style.display = hasRows && visible === 0 ? '' : 'none';
+});
+
 document.addEventListener('click', function(e) {
     const btn = e.target.closest('.btn-light.btn-sm[data-user-id]');
     if (!btn) return;

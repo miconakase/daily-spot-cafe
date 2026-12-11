@@ -91,8 +91,14 @@ $users = $userController->index();
                                         
                                         $roleText = $user['role_id'] == 1 ? 'Admin' : 'User';
                                         $roleBadge = $user['role_id'] == 1 ? 'bg-primary-subtle text-primary' : 'bg-secondary-subtle text-secondary';
+                                        // Lowercase text the search box matches; phone also without spaces/dashes
+                                        $rawPhone = $user['details']['phone_number'] ?? '';
+                                        $searchText = mb_strtolower(implode(' ', [
+                                            $user['user_id'], $fullName, $user['username'] ?? '',
+                                            $user['details']['email'] ?? '', $rawPhone, preg_replace('/\D/', '', $rawPhone), $roleText,
+                                        ]));
                                     ?>
-                                    <tr>
+                                    <tr class="contact-row" data-search="<?= htmlspecialchars($searchText) ?>">
                                         <td><?php echo htmlspecialchars($user['user_id']); ?></td>
                                         <td>
                                             <a href="#" class="fw-semibold text-decoration-none text-dark user-details-link"
@@ -127,6 +133,7 @@ $users = $userController->index();
                                     </tr>
                                     <?php endforeach; ?>
                                 <?php endif; ?>
+                                <tr id="noContactMatchRow" style="display: none;"><td colspan="6" class="text-center py-4 text-muted">No contacts match your search.</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -320,6 +327,6 @@ $users = $userController->index();
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
     <script src="../src/assets/javascript/admin/shared.js"></script>
-    <script src="../src/assets/javascript/admin/contacts.js?v=2"></script>
+    <script src="../src/assets/javascript/admin/contacts.js?v=3"></script>
 </body>
 </html>
